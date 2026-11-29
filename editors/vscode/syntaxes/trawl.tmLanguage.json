@@ -1,0 +1,76 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Trawl",
+  "scopeName": "source.trawl",
+  "patterns": [
+    { "include": "#text-line" },
+    { "include": "#comment" },
+    { "include": "#definition" },
+    { "include": "#number" },
+    { "include": "#structure" },
+    { "include": "#structure-mark" },
+    { "include": "#builtin" }
+  ],
+  "repository": {
+    "text-line": {
+      "name": "meta.trawl.text-line",
+      "match": "^.*\\.\".*$",
+      "captures": {
+        "0": {
+          "patterns": [
+            { "include": "#text" },
+            { "include": "#definition" },
+            { "include": "#number" },
+            { "include": "#structure" },
+            { "include": "#structure-mark" },
+            { "include": "#builtin" }
+          ]
+        }
+      }
+    },
+    "text": {
+      "name": "string.quoted.trawl",
+      "match": "\\.\"[^\"\\n]*\""
+    },
+    "comment": {
+      "name": "comment.line.number-sign.trawl",
+      "match": "#.*$"
+    },
+    "definition": {
+      "name": "meta.definition.trawl",
+      "match": "(^|\\s)(:)\\s+([^\\s;]+)",
+      "captures": {
+        "2": { "name": "punctuation.definition.trawl" },
+        "3": { "name": "entity.name.function.trawl" }
+      }
+    },
+    "number": {
+      "name": "constant.numeric.trawl",
+      "match": "(?<![\\w.])-?\\+?\\d[\\d_]*\\b"
+    },
+    "structure": {
+      "name": "keyword.control.trawl",
+      "match": "(?<!\\S)(if|else|then|use|pearl|sweep)(?!\\S)"
+    },
+    "structure-mark": {
+      "name": "punctuation.definition.trawl",
+      "match": "[\\[\\]:;]"
+    },
+    "builtin": {
+      "patterns": [
+        {
+          "name": "support.function.trawl",
+          "match": "(?<!\\S)(dup|drop|swap|over|rot|fold|depth|bury|dig|drain|digsum|altsum|power|prime|spf|factorings|echo|hush|wave|want|more|aim|worlds)(?!\\S)"
+        },
+        {
+          "name": "keyword.operator.trawl",
+          "match": "(?<![\\w.])([+\\-*/%=<>])(?![\\w.])"
+        },
+        {
+          "name": "support.function.output.trawl",
+          "match": "(?<!\\S)(\\.s|\\.bed|\\.pearls|emit|\\.)(?!\\S)"
+        }
+      ]
+    }
+  }
+}
