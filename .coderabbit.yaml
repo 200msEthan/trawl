@@ -1,0 +1,38 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# CodeRabbit review settings. Kept quiet on purpose: real bugs over nitpicks.
+language: "en-US"
+early_access: false
+tone_instructions: "Plain, short, friendly US English. Point out real bugs and risks first. Skip style nitpicks."
+reviews:
+  profile: "chill"
+  request_changes_workflow: false
+  high_level_summary: true
+  collapse_walkthrough: true
+  changed_files_summary: false
+  sequence_diagrams: false
+  estimate_code_review_effort: false
+  assess_linked_issues: true
+  related_issues: false
+  related_prs: false
+  suggested_labels: false
+  suggested_reviewers: false
+  poem: false
+  in_progress_fortune: false
+  review_status: true
+  auto_review:
+    enabled: true
+    drafts: false
+  path_filters:
+    - "!playground/index.html"
+    - "!tests/programs/**/*.out"
+  path_instructions:
+    - path: "trawl/cgen.py"
+      instructions: >-
+        The interpreter (trawl/interp.py) defines the language. Flag anything where the compiler
+        would print different output or errors than the interpreter.
+    - path: "trawl/runtime/**"
+      instructions: "Keep the C portable across gcc, clang and Windows. Flag undefined behavior and overflow."
+    - path: "tests/**"
+      instructions: "A fix needs a test that fails without it. A new word needs a test on both engines."
+chat:
+  auto_reply: true
