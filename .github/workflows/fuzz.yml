@@ -1,0 +1,58 @@
+name: fuzz
+
+# Random Trawl programs on both engines (tests/fuzz.py). The interpreter defines the language, so any program
+# where the native build prints something else, stops with another error, or crashes is a compiler bug.
+# Weekly with a fresh seed for 15 minutes, and for 2 minutes on pull requests that touch an engine.
+# A weekly find opens one issue (label "fuzz") with the program and the seed, and no new issue while one is open.
+on:
+  schedule:
+    - cron: "17 6 * * 3"   # Wednesdays 06:17 UTC
+  pull_request:
+    paths: ["trawl/interp.py", "trawl/cgen.py", "trawl/lang.py", "trawl/runtime/**", "tests/fuzz.py"]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: fuzz-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  hunt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -e .
+      - name: hunt
+        id: hunt
+        shell: bash
+        run: |
+          seed=$(( RANDOM * 32768 + RANDOM ))
+          secs=${{ github.event_name == 'pull_request' && 120 || 900 }}
+          echo "seed=$seed" >> "$GITHUB_OUTPUT"
+          set -o pipefail
+          python tests/fuzz.py "$secs" "$seed" 2>&1 | tee fuzz.log
+      - name: open one issue for the find
+        if: failure() && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SEED: ${{ steps.hunt.outputs.seed }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          [ -s fuzz.log ] || exit 0
+          gh label create fuzz --repo "$REPO" --color d93f0b --description "Found by the weekly fuzz run" 2>/dev/null || true
+          if [ "$(gh issue list --repo "$REPO" --label fuzz --state open --json number --jq length)" != "0" ]; then
+            echo "a fuzz issue is already open: not opening another"; exit 0; fi
+          { echo "The weekly fuzz run found something (seed $SEED). Run: $RUN"; echo; echo '```'; tail -60 fuzz.log; echo '```'; echo;
+            echo "Rerun locally: \`python tests/fuzz.py 900 $SEED\`"; } > body.md
+          gh issue create --repo "$REPO" --label fuzz --title "fuzz: weekly run found a problem (seed $SEED)" --body-file body.md
