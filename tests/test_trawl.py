@@ -819,7 +819,9 @@ def test_a_quiet_run_shows_it_is_still_running_on_stderr_only(tmp_path):
     rec = tmp_path / "slow.receipt"
     r = trawl_cli("run", str(prog), "--max-steps", "100000000", "--receipt", str(rec), progress="1")
     assert r.returncode == 0, r.stderr
-    assert "still running... 0:0" in r.stderr and "(Ctrl+C stops it)" in r.stderr and "~ done in 0:0" in r.stderr, r.stderr
+    assert "still running... 0:00" in r.stderr and "(Ctrl+C stops it)" in r.stderr, r.stderr
+    # how long it took depends on the machine: a busy Intel Mac took 16 seconds here, not about 1
+    assert re.search(r"~ done in \d+:\d\d\n", r.stderr), r.stderr
     assert r.stdout == SLOW_OUT  # stdout is only what the program printed
     import json
     data = json.loads(rec.read_text(encoding="utf-8"))
