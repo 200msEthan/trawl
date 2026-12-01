@@ -1,5 +1,7 @@
 # Trawl
 
+<sub>Read this in: [Tiếng Việt](docs/i18n/README.vi.md) · [Español](docs/i18n/README.es.md) · [简体中文](docs/i18n/README.zh-CN.md) · [日本語](docs/i18n/README.ja.md) · [Português (Brasil)](docs/i18n/README.pt-BR.md) · [한국어](docs/i18n/README.ko.md)</sub>
+
 **A small language for searching for patterns in the integers.** Iterate a rule, watch where it
 goes, find the loops, search for the first number with a property. Every number is an exact
 whole number of any size. Loops prove when they are stuck, one word detects when the state
