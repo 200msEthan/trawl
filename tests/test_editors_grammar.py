@@ -68,3 +68,80 @@ def test_output_words_match_whole_words_only():
 
     for line in (".s?", "emit?", "10 .s?", "4 emit?"):
         assert not output_rx.search(line), line
+
+
+def _scopes(line):
+    """Return (scope, text) pairs a TextMate engine would give `line`.
+
+    A small stand-in for VS Code's tokenizer: at each position the rule whose
+    match starts first wins (ties go to the earlier rule), and a `."` line is
+    handed to the `text-line` rule's nested patterns, the way the grammar does.
+    Only `match` rules are needed, since the grammar has no begin/end rules.
+    """
+    grammar = _grammar()
+    repo = grammar["repository"]
+
+    def flat(rules):
+        out = []
+        for rule in rules:
+            if "include" in rule:
+                rule = repo[rule["include"][1:]]
+            if "patterns" in rule and "match" not in rule:
+                out.extend(flat(rule["patterns"]))
+            else:
+                out.append(rule)
+        return out
+
+    text_rx = re.compile(repo["text-line"]["match"])
+    rules = flat(repo["text-line"]["captures"]["0"]["patterns"] if text_rx.match(line) else grammar["patterns"])
+    rules = [r for r in rules if r is not repo["text-line"]]
+    found, pos = [], 0
+    while pos < len(line):
+        best = None
+        for rule in rules:
+            m = re.compile(rule["match"]).search(line, pos)
+            if m and m.end() > m.start() and (best is None or m.start() < best[1].start()):
+                best = (rule, m)
+        if best is None:
+            break
+        rule, m = best
+        found.append((rule["name"], m.group(0).strip()))
+        pos = m.end()
+    return found
+
+
+def test_word_right_before_a_comment_is_highlighted():
+    # #61: the lexer strips `# copy` and runs `dup`, so `dup` is highlighted
+    # and the rest stays a comment.
+    assert _scopes("1 dup# copy") == [
+        ("constant.numeric.trawl", "1"),
+        ("support.function.trawl", "dup"),
+        ("comment.line.number-sign.trawl", "# copy"),
+    ]
+    assert ("keyword.control.trawl", "then") in _scopes("1 if 2 then# done")
+    assert _scopes("7 .# show it")[1:] == [
+        ("support.function.output.trawl", "."),
+        ("comment.line.number-sign.trawl", "# show it"),
+    ]
+
+
+def test_hash_stays_part_of_the_word_on_a_text_line():
+    # On a line with `."` text, `#` is source, not a comment (SPEC section 1),
+    # so `dup#` is one user word and must not light up as `dup`.
+    scopes = _scopes('." hi" 1 dup# 2 then#')
+    assert ("support.function.trawl", "dup") not in scopes
+    assert ("keyword.control.trawl", "then") not in scopes
+    assert not any(name.startswith("comment") for name, _ in scopes)
+
+
+def test_code_rules_list_the_same_words_as_text_line_rules():
+    # The code-line copies differ from the originals only in letting `#` end a word.
+    repo = _grammar()["repository"]
+
+    def loosen(rx):
+        return rx.replace("(?!\\S)", "(?![^\\s#])")
+
+    assert repo["structure-code"]["match"] == loosen(repo["structure"]["match"])
+    assert [p["match"] for p in repo["builtin-code"]["patterns"]] == [
+        loosen(p["match"]) for p in repo["builtin"]["patterns"]
+    ]
