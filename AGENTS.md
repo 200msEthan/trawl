@@ -22,3 +22,16 @@ Trawl is a small stack language for hunting patterns in the integers: a referenc
   Windows).
 - Write the pull request title as a short [Conventional Commit](https://www.conventionalcommits.org/), and add an
   `Assisted-by: <tool>` line.
+
+## Pull requests
+
+- Want an issue? Comment on it first to say you're taking it, so two people don't do the same work.
+- CI runs `python -m pytest -q --all -n auto` on Linux, macOS and Windows, `python playground/build.py --check`,
+  and the playground's browser test (`node tests/playground/state.test.js`, setup in CONTRIBUTING.md). Run the
+  first two before you push.
+- A conflict in `playground/index.html`: never merge it by hand. Take `main`'s copy, run
+  `python playground/build.py` again, and commit the result.
+- After you open the pull request, read every bot comment, not just the first one: CI and CodeRabbit (its full
+  review can land minutes after its first pass). Fix what's real or reply saying why not. Push your fixes in one
+  commit, not a drip of small ones.
+- Pull requests are squash-merged, so your branch's commit history doesn't need to be tidy.
