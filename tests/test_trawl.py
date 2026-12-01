@@ -106,6 +106,9 @@ def test_words(engine, src, want):
     ("use stdlib 1071 462 gcd . -7 abs . 3 9 max . 3 9 min . 4 even . 7 even .", "21 7 9 3 1 0 "),
     ("use stdlib 97 prime . 91 prime . 2 prime . 1 prime .", "1 0 1 0 "),
     ("use stdlib 1 2 nip . 1 2 tuck .s", "2 <2 1 2> "),
+    ("use stdlib 15 slow-fib . 0 slow-fib . 1 slow-fib .", "610 0 1 "),
+    ("use stdlib 12 4 divides . 12 5 divides . 0 3 divides .", "1 0 1 "),
+    ("use stdlib 1 . cr 2 .", "1 \n2 "),
 ])
 def test_stdlib(engine, src, want):
     assert engine(src) == want + "\n"
