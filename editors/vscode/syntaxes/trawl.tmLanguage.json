@@ -7,9 +7,9 @@
     { "include": "#comment" },
     { "include": "#definition" },
     { "include": "#number" },
-    { "include": "#structure" },
+    { "include": "#structure-code" },
     { "include": "#structure-mark" },
-    { "include": "#builtin" }
+    { "include": "#builtin-code" }
   ],
   "repository": {
     "text-line": {
@@ -52,6 +52,11 @@
       "name": "keyword.control.trawl",
       "match": "(?<!\\S)(if|else|then|use|pearl|sweep)(?!\\S)"
     },
+    "structure-code": {
+      "comment": "#structure for a line without .\" text, where # starts a comment and so also ends a word (then#)",
+      "name": "keyword.control.trawl",
+      "match": "(?<!\\S)(if|else|then|use|pearl|sweep)(?![^\\s#])"
+    },
     "structure-mark": {
       "name": "punctuation.definition.trawl",
       "match": "[\\[\\]:;]"
@@ -69,6 +74,23 @@
         {
           "name": "support.function.output.trawl",
           "match": "(?<!\\S)(\\.s|\\.bed|\\.pearls|emit|\\.)(?!\\S)"
+        }
+      ]
+    },
+    "builtin-code": {
+      "comment": "#builtin for a line without .\" text, where # starts a comment and so also ends a word (dup#, .#)",
+      "patterns": [
+        {
+          "name": "support.function.trawl",
+          "match": "(?<!\\S)(dup|drop|swap|over|rot|fold|depth|bury|dig|drain|digsum|altsum|power|prime|spf|factorings|echo|hush|wave|want|more|aim|worlds)(?![^\\s#])"
+        },
+        {
+          "name": "keyword.operator.trawl",
+          "match": "(?<![\\w.])([+\\-*/%=<>])(?![\\w.])"
+        },
+        {
+          "name": "support.function.output.trawl",
+          "match": "(?<!\\S)(\\.s|\\.bed|\\.pearls|emit|\\.)(?![^\\s#])"
         }
       ]
     }
