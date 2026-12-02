@@ -1,0 +1,54 @@
+# Kaprekar's routine. Take a 4-digit number whose digits aren't all the same.
+# Sort its digits from biggest to smallest, then from smallest to biggest, and
+# subtract. Do it again with the answer. You always reach 6174 within 7 steps,
+# and 6174 maps to itself: 7641 - 1467 = 6174.
+#   3524:  5432 - 2345 = 3087,  8730 - 0378 = 8352,  8532 - 2358 = 6174
+# Leading zeros count as digits: 1000 gives 1000 - 0001 = 0999, and 0999 sorts
+# to 9990 - 0999 next time.
+use stdlib
+
+# split n: put the 4 digits of n in seabed cells 1 to 4 (thousands in cell 1).
+# Numbers below 1000 get leading zeros, so 999 is 0 9 9 9.
+: split dup 10 % 4 bury 10 / dup 10 % 3 bury 10 / dup 10 % 2 bury 10 / 1 bury ;
+
+# cswap i j: if cell i holds a smaller digit than cell j, swap the two cells.
+# Cells -1 and -2 remember i and j while we work.
+: cswap -2 bury -1 bury
+  -1 dig dig -2 dig dig < if
+    -1 dig dig -2 dig dig -1 dig bury -2 dig bury
+  then ;
+
+# sort4: five compare-and-swaps put cells 1 to 4 in order, biggest first.
+# After the first four, cell 1 holds the biggest digit and cell 4 the smallest;
+# the last one puts the middle two in order.
+: sort4 1 2 cswap 3 4 cswap 1 3 cswap 2 4 cswap 2 3 cswap ;
+
+# big: the digits read from cell 1 to cell 4. small: read backwards.
+: big 1 dig 10 * 2 dig + 10 * 3 dig + 10 * 4 dig + ;
+: small 4 dig 10 * 3 dig + 10 * 2 dig + 10 * 1 dig + ;
+
+# step n: one round of the routine.
+: step split sort4 big small - ;
+
+# .4 n: print n with 4 digits, so 999 shows as 0999.
+: .4 dup 1000 < if 48 emit then dup 100 < if 48 emit then dup 10 < if 48 emit then . ;
+
+# route n: print n and every number after it, up to 6174.
+: route dup .4 dup 6174 = 0 = [ drop step dup .4 dup 6174 = 0 = ] drop drop cr ;
+
+3524 route
+1000 route
+6174 route
+
+# steps n: how many rounds n takes to reach 6174.
+: steps 0 swap dup 6174 = 0 = [ drop step swap 1 + swap dup 6174 = 0 = ] drop drop ;
+
+# Bonus: the most rounds any 4-digit number from 1000 to 9999 takes.
+# Repdigits (1111, 2222, ...) fall to 0 and stay there, so skip them:
+# n 1111 % is 0 exactly for those. Cell -10 keeps the biggest count so far.
+: most 0 -10 bury
+  1000 1 [ drop
+    dup 1111 % if dup steps dup -10 dig > if -10 bury else drop then then
+    1 + dup 10000 <
+  ] drop drop -10 dig ;
+." most steps from 1000 to 9999: " most .

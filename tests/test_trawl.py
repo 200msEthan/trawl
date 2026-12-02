@@ -622,7 +622,7 @@ def test_old_tide_program_interpreter(prog):
 
 # ---------------------------------------------------------------- examples
 
-QUICK_EXAMPLES = ["hello", "whirlpools", "reef", "queens", "route", "pearls"]
+QUICK_EXAMPLES = ["hello", "whirlpools", "reef", "queens", "route", "pearls", "kaprekar"]
 
 
 @needs_cc
@@ -954,6 +954,38 @@ def test_spiral_packing_example(engine):
     assert first == SPIRAL_100
     cells = [int(r.split()[-1]) for r in records if r.startswith("value ")]
     assert cells == [1, 2, 4, 6, 8, 12, 14, 18, 24, 28, 34, 52, 62, 70, 76, 88, 94, 106, 116]
+
+
+def kaprekar_step(n):
+    digits = sorted(f"{n:04d}")
+    return int("".join(reversed(digits))) - int("".join(digits))
+
+
+def kaprekar_route(n):
+    route = [n]
+    while route[-1] != 6174:
+        route.append(kaprekar_step(route[-1]))
+    return route
+
+
+KAPREKAR = ROOT / "examples" / "kaprekar.trawl"
+
+
+def test_kaprekar_example(engine):
+    out = engine(KAPREKAR.read_text(encoding="utf-8"), str(KAPREKAR))
+    assert out == ("3524 3087 8352 6174 \n"
+                   "1000 0999 8991 8082 8532 6174 \n"
+                   "6174 \n"
+                   "most steps from 1000 to 9999: 7 \n")
+    assert [int(x) for x in out.splitlines()[1].split()] == kaprekar_route(1000)
+
+
+def test_kaprekar_steps_match_python_for_every_4_digit_number(engine):
+    src = KAPREKAR.read_text(encoding="utf-8")
+    src += "\ncr 1000 1 [ drop dup 1111 % if dup steps . then 1 + dup 10000 < ] drop drop"
+    got = [int(x) for x in engine(src, str(KAPREKAR)).splitlines()[-1].split()]
+    want = [len(kaprekar_route(n)) - 1 for n in range(1000, 10000) if n % 1111]
+    assert got == want
 
 
 @needs_cc
