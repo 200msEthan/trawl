@@ -2,6 +2,9 @@
 
 <sub>Read this in: [Tiếng Việt](docs/i18n/README.vi.md) · [Español](docs/i18n/README.es.md) · [简体中文](docs/i18n/README.zh-CN.md) · [日本語](docs/i18n/README.ja.md) · [Português (Brasil)](docs/i18n/README.pt-BR.md) · [한국어](docs/i18n/README.ko.md)</sub>
 
+[![Tests](https://img.shields.io/github/actions/workflow/status/connabyss/trawl/test.yml?branch=main&label=tests)](https://github.com/connabyss/trawl/actions/workflows/test.yml)
+[![OpenSSF Scorecard](https://img.shields.io/ossf-scorecard/github.com/connabyss/trawl?label=openssf%20scorecard)](https://scorecard.dev/viewer/?uri=github.com/connabyss/trawl)
+
 **A small language for searching for patterns in the integers.** Iterate a rule, watch where it
 goes, find the loops, search for the first number with a property. Every number is an exact
 whole number of any size. Loops prove when they are stuck, one word detects when the state
@@ -11,6 +14,12 @@ searches fast.
 <p align="center"><img src="media/search.svg" width="760" alt="trawl fast prints the first eight terms of OEIS A343507, from Erdős problem 727, in about 10 seconds of real time. a(10) to a(12) were found in November 2026 and are now in the OEIS."></p>
 
 ## Try it in 30 seconds
+
+**No install:** [open the playground](https://connabyss.github.io/trawl/) and press Run. It runs Trawl right in the
+page. Want `trawl fast` too? [Open it in a Codespace](https://codespaces.new/connabyss/trawl?quickstart=1), where
+Trawl and a C compiler are already installed.
+
+Or on your own machine:
 
 ```
 git clone https://github.com/connabyss/trawl && cd trawl
@@ -30,7 +39,7 @@ $ trawl run rivers.trawl
 ```
 
 `trawl fast rivers.trawl` prints the same thing, compiled to machine code first.
-Or skip the install: download [playground/index.html](playground/index.html) and open it in a browser. It runs Trawl right in the page (it fetches Python for the browser, Pyodide, the first time, so it needs the internet).
+You can also download [playground/index.html](playground/index.html) and open it from your own disk (it fetches Python for the browser, Pyodide, the first time, so it needs the internet).
 You need Python 3.10 or newer, and gcc or clang for `trawl fast` and `trawl build`
 (on Windows: [w64devkit](https://github.com/skeeto/w64devkit) or MSYS2). Typing `trawl`
 alone in a terminal opens an interactive prompt (`trawl repl` does the same anywhere).

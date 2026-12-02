@@ -1,0 +1,106 @@
+name: welcome
+
+# Says hi to people the first time they open an issue or pull request here, and thanks them when their pull
+# request is merged. It only posts comments: it never checks out or runs anyone's code.
+#
+# Pull requests are handled by a check every hour instead of pull_request_target. GitHub blocks
+# pull_request_target on public repos by default from December 2, 2026, and an hourly check needs no
+# exception to that safety rule. Each comment carries a hidden marker, so nobody is greeted or thanked twice.
+on:
+  issues:
+    types: [opened]
+  schedule:
+    - cron: "17 * * * *"  # every hour, at minute 17
+  workflow_dispatch:
+
+permissions: {}
+
+env:
+  OWNER_LOGIN: connabyss
+  DISCUSS: https://github.com/connabyss/trawl/discussions
+  GUIDE: https://github.com/connabyss/trawl/blob/main/CONTRIBUTING.md
+  EASY: https://github.com/connabyss/trawl/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22
+  AUTO: "<sub>This hello is automatic. A real reply from me is on its way.</sub>"
+
+jobs:
+  first-issue:
+    if: >-
+      github.event_name == 'issues'
+      && github.repository == 'connabyss/trawl'
+      && github.event.issue.user.login != 'connabyss'
+      && github.event.issue.user.type != 'Bot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      NUMBER: ${{ github.event.issue.number }}
+      AUTHOR: ${{ github.event.issue.user.login }}
+    steps:
+      - run: |
+          set -euo pipefail
+          issues=$(gh api -X GET search/issues -f q="repo:$REPO author:$AUTHOR is:issue" --jq .total_count)
+          prs=$(gh api -X GET search/issues -f q="repo:$REPO author:$AUTHOR is:pull-request" --jq .total_count)
+          if [ $((issues + prs)) -gt 1 ]; then echo "@$AUTHOR has been here before."; exit 0; fi
+          body="Hi @$AUTHOR, thanks for opening your first issue on Trawl! 🎣 I'll take a look soon.
+
+          Questions and ideas are welcome in [Discussions]($DISCUSS) too.
+
+          $AUTO"
+          gh api "repos/$REPO/issues/$NUMBER/comments" -f body="$(printf '%s\n' "$body" | sed 's/^          //')" --silent
+
+  pull-requests:
+    if: github.event_name != 'issues' && github.repository == 'connabyss/trawl'
+    # one check at a time, so a hand-started run and the hourly one can't both post the same comment
+    concurrency:
+      group: welcome-pull-requests
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      issues: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - run: |
+          set -euo pipefail
+          hi_mark="<!-- welcome:first-pr -->"
+          thanks_mark="<!-- welcome:merged -->"
+          since=$(date -u -d '-2 days' +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -v-2d +%Y-%m-%dT%H:%M:%SZ)  # GNU date, else BSD/macOS
+          # collect every recent PR first (all pages), so our own comments can't reorder the list mid-read
+          recent=$(gh api --paginate "repos/$REPO/pulls?state=all&sort=updated&direction=desc&per_page=100" \
+            --jq ".[] | select(.updated_at > \"$since\") | [.number, .user.login, .user.type, .state, (.merged_at // \"-\"), .created_at] | @tsv")
+          while IFS=$'\t' read -r number author type state merged created; do
+            if [ -z "$number" ]; then continue; fi
+            if [ "$author" = "$OWNER_LOGIN" ] || [ "$type" = "Bot" ]; then continue; fi
+            said=$(gh api --paginate "repos/$REPO/issues/$number/comments?per_page=100" \
+              --jq '.[] | select(.user.login == "github-actions[bot]") | .body')
+            body=""
+            if [ "$merged" != "-" ]; then
+              if grep -qF "$thanks_mark" <<<"$said"; then continue; fi
+              body="Merged! Thank you, @$author 🙌 Your change is part of Trawl now.
+
+          Up for another one? Here are the [good first issues]($EASY).
+          $thanks_mark"
+            elif [ "$state" = "open" ]; then
+              if grep -qF "$hi_mark" <<<"$said"; then continue; fi
+              # first-timer = nothing by them here before this PR (later PRs don't count against it)
+              issues=$(gh api -X GET search/issues -f q="repo:$REPO author:$author is:issue created:<$created" --jq .total_count)
+              prs=$(gh api -X GET search/issues -f q="repo:$REPO author:$author is:pull-request created:<$created" --jq .total_count)
+              if [ $((issues + prs)) -gt 0 ]; then continue; fi
+              body="Hi @$author, thanks for your first pull request to Trawl! 🎉 CI runs the tests on Linux, macOS and Windows, and if anything goes red, the log says why. I'll review it soon.
+
+          The [contributing guide]($GUIDE) has the short checklist, and [Discussions]($DISCUSS) is open for any questions.
+
+          $AUTO
+          $hi_mark"
+            fi
+            if [ -n "$body" ]; then
+              echo "Commenting on #$number for @$author"
+              gh api "repos/$REPO/issues/$number/comments" -f body="$(printf '%s\n' "$body" | sed 's/^          //')" --silent
+            fi
+          done <<<"$recent"

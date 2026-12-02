@@ -1,0 +1,11 @@
+{
+  "name": "Try Trawl",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "postCreateCommand": "python -m pip install --quiet -e .",
+  "postAttachCommand": "echo; echo 'Trawl is installed, with gcc for trawl fast. Try:'; echo '  trawl run examples/hello.trawl'; echo '  trawl fast examples/a343507_first8.trawl'; echo",
+  "customizations": {
+    "codespaces": {
+      "openFiles": ["README.md"]
+    }
+  }
+}
