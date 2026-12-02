@@ -16,7 +16,7 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
-test = ["pytest", "pytest-xdist"]
+test = ["pytest", "pytest-xdist", "hypothesis"]
 
 [project.scripts]
 trawl = "trawl.cli:main"

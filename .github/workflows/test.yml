@@ -21,8 +21,8 @@ jobs:
     # Run the Mac jobs on Intel Macs, like Bite does (the job names still say macos-latest).
     runs-on: ${{ matrix.os == 'macos-latest' && 'macos-15-intel' || matrix.os }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: ${{ matrix.python }}
       - run: pip install -e .[test]
@@ -34,10 +34,10 @@ jobs:
     # or its own test. Otherwise the job passes in seconds, so it can stay a required check.
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           fetch-depth: 0
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: "3.13"
       - run: python playground/build.py --check
@@ -54,7 +54,7 @@ jobs:
             echo "Nothing the playground shows changed, so the browser test is skipped."
           fi
       - if: steps.changed.outputs.browser == 'yes'
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
         with:
           node-version: "22"
       - if: steps.changed.outputs.browser == 'yes'
