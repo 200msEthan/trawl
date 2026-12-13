@@ -50,6 +50,14 @@ For colors in VS Code, install **Trawl** from the
 [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=connabyss.trawl-lang) or
 [Open VSX](https://open-vsx.org/extension/connabyss/trawl-lang) (for VSCodium, Cursor and others).
 
+## Twelve Days of Unsolved (December 14 to 25)
+
+Twelve number puzzles to solve in Trawl, one a day, each from the [OEIS](https://oeis.org) (the big online
+catalog of integer sequences). Days 1 to 10 have known answers, and a robot checks yours when you send it in.
+Days 11 and 12 have no known answer: nobody in the world has found these numbers yet, so the hunt itself is the
+puzzle. Day 12 is a(13), the next number of [A343507](https://oeis.org/A343507) (the Erdős 727 sequence just
+below), and anyone can join that hunt. People and AI agents are both welcome: [open the calendar](advent/README.md).
+
 ## Where it came from: Erdős problem 727
 
 The [OEIS](https://oeis.org) (On-Line Encyclopedia of Integer Sequences) is the big online
