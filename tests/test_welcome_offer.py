@@ -21,6 +21,7 @@ case "$args" in
   *"/files"*) echo "src/x.py" ;;
   *"pulls/7 --jq"*) printf '' ;;
   *"labels=good%20first%20issue"*) printf '%s' "$FAKE_OPEN" ;;
+  *"labels=help%20wanted"*) printf '%s' "$FAKE_HELP" ;;
   *"pulls?state=open"*) [ "$FAKE_PRS" = FAIL ] && exit 1
     # one line per page: without --paginate only the first page comes back
     if [[ $* == *--paginate* ]]; then printf '%s' "$FAKE_PRS"; else printf '%s' "$FAKE_PRS" | head -n 1; fi ;;
@@ -33,14 +34,14 @@ esac
 ISSUES = "415\tAdd the README in Indonesian\thttps://x/415\n31\tTidy the README badges\thttps://x/31\n"
 
 
-def thank(prs, issues=ISSUES, title="fix: a thing"):
+def thank(prs, issues=ISSUES, title="fix: a thing", regular_at="99", help_issues=""):
     with tempfile.TemporaryDirectory() as tmp:
         gh = Path(tmp) / "gh"
         gh.write_text(FAKE_GH, encoding="utf-8")
         gh.chmod(gh.stat().st_mode | stat.S_IEXEC)
         env = dict(os.environ, PATH=f"{tmp}{os.pathsep}{os.environ['PATH']}", REPO="connabyss/x", NAME="X",
                    OWNER_LOGIN="connabyss", EASY="E", RELEASE_NOTE="", PLAYGROUND="", PLAY_URL="", TREE="T",
-                   FAKE_OPEN=issues, FAKE_PRS=prs, TITLE=title)
+                   FAKE_OPEN=issues, FAKE_PRS=prs, TITLE=title, REGULAR_AT=regular_at, FAKE_HELP=help_issues)
         script = FN + 'thanks_mark="<!-- welcome:merged -->"\nthank_you 7 amy 2026-12-02T01:00:00Z "$TITLE" ""\n'
         return subprocess.run(["bash", "-c", script], env=env, check=True, capture_output=True, text=True).stdout
 
@@ -74,7 +75,29 @@ def test_sharing_only_the_projects_name_is_not_close_and_short_readme_offers_are
     assert "[Try a new trick on Past Forever and Trawl](https://x/204) is open, and nobody" in out, out
 
 
+
+def test_a_regular_is_never_offered_a_beginner_issue():
+    # CH 12-13 (bite PR 462): a five-time contributor was offered "Add the README in Turkish (docs, beginner)".
+    # Someone with 3+ merges (amy's 3rd here) gets an open "help wanted" issue that isn't easy or beginner, or none.
+    if sys.platform == "win32" or not shutil.which("bash"):
+        import pytest
+        pytest.skip("the workflow step is bash")  # reported as skipped, never as a pass
+    assert 'REGULAR_AT: "3"' in FLOW
+    easy = "418\tAdd the README in Turkish (docs, beginner)\thttps://x/418\tdocumentation,good first issue,difficulty: easy\n"
+    help_ = (easy + "419\tFix the beginner guide\thttps://x/419\thelp wanted\n"
+             + "420\tAdd examples for Beginners\thttps://x/420\thelp wanted\n"
+             + "53\tPuzzle: write a quine\thttps://x/53\thelp wanted,difficulty: medium\n")
+    out = thank("", easy, regular_at="3", help_issues=help_)
+    assert "x/418" not in out and "x/419" not in out and "x/420" not in out and "eginner" not in out, out
+    assert "[Puzzle: write a quine](https://x/53) is open" in out, out
+    out = thank("", easy, regular_at="3", help_issues=easy)  # nothing fits: no offer, never the beginner list
+    assert "Want another?" not in out and "good first issues" not in out, out
+    out = thank("", easy, regular_at="4", help_issues=help_)  # not a regular yet: the starter, as before
+    assert "[Add the README in Turkish (docs, beginner)](https://x/418)" in out, out
+
+
 if __name__ == "__main__":
     test_a_starter_an_open_pull_request_already_fixes_is_not_offered()
     test_sharing_only_the_projects_name_is_not_close_and_short_readme_offers_are_skipped()
+    test_a_regular_is_never_offered_a_beginner_issue()
     print("ok: welcome offer check")
