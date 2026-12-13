@@ -1,0 +1,20 @@
+# Harshad numbers (also called Niven numbers). A Harshad number can be divided
+# by the sum of its own digits, with nothing left over:
+#   18:  1 + 8 = 9, and 18 = 2 * 9        Harshad
+#   19:  1 + 9 = 10, and 10 doesn't go into 19   not Harshad
+# The name is Sanskrit for "joy-giver", from D. R. Kaprekar (the same Kaprekar
+# as kaprekar.trawl). This counts the Harshad numbers from 1 to 999 and prints
+# the count and the biggest one. They are OEIS A005349.
+use stdlib
+
+# digitsum n: the sum of the digits of n. The loop takes the last digit off n
+# (10 %) and adds it to the sum, then drops that digit (10 /), until n is 0.
+: digitsum 0 swap [ dup 10 % rot + swap 10 / ] drop ;
+
+# Cell -1 counts the Harshad numbers, cell -2 keeps the biggest so far.
+0 -1 bury 0 -2 bury
+1 1 [ drop
+    dup dup digitsum % 0 = if -1 dig 1 + -1 bury dup -2 bury then
+    1 + dup 1000 <
+] drop drop
+-1 dig . -2 dig . cr
