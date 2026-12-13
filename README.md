@@ -44,8 +44,7 @@ $ trawl run rivers.trawl
 
 `trawl fast rivers.trawl` prints the same thing, compiled to machine code first.
 You can also download [playground/index.html](https://github.com/connabyss/trawl/blob/main/playground/index.html) and open it from your own disk (it fetches Python for the browser, Pyodide, the first time, so it needs the internet).
-You need Python 3.10 or newer, and gcc or clang for `trawl fast` and `trawl build`
-(on Windows: [w64devkit](https://github.com/skeeto/w64devkit) or MSYS2). Typing `trawl`
+Typing `trawl`
 alone in a terminal opens an interactive prompt (`trawl repl` does the same anywhere).
 For colors in VS Code, install **Trawl** from the
 [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=connabyss.trawl-lang) or
@@ -53,7 +52,8 @@ For colors in VS Code, install **Trawl** from the
 
 ## Where it came from: Erdős problem 727
 
-[OEIS A343507](https://oeis.org/A343507) asks, for each n, for the least k such that
+The [OEIS](https://oeis.org) (On-Line Encyclopedia of Integer Sequences) is the big online
+reference of number sequences that mathematicians use. Its entry [A343507](https://oeis.org/A343507) asks, for each n, for the least k such that
 ((k+n)!)^2 divides (2k)!. It comes from [Erdős problem 727](https://www.erdosproblems.com/727).
 Daniel Mizrahi found the first nine terms in 2021 with his own C program, up to
 a(9) = 2935782889, and the table stopped there for five years.
@@ -82,7 +82,7 @@ and the top one printed 1490709825264 (about 27 core-hours in all). That run als
 5·10^11 the example's prime sieve wrote over its own prime table and looped forever (fixed in
 [#37](https://github.com/connabyss/trawl/pull/37)). The open problem itself is in
 [examples/erdos727](https://github.com/connabyss/trawl/tree/main/examples/erdos727): Johan Land's k = 3 family and a k = 4 family found by
-a research Claude (a lead, not a proof). On the same slice of the search, it runs about 2.3 times slower
+a research Claude (a lead, not a proof). On the same slice of the search, Trawl's compiled search runs about 2.3 times slower
 than the hand-written C (3 to 4 times before the compiler learned fast loop copies), 8 to 10 times faster than plain Python (it varies by machine), and 170 times faster than the
 original Tide engine ([docs/BENCHMARK.md](https://github.com/connabyss/trawl/blob/main/docs/BENCHMARK.md)). The 97 old Tide programs in the test suite
 still run and print exactly what they printed before.
@@ -90,10 +90,10 @@ still run and print exactly what they printed before.
 **More finds, reproduced in Trawl.** [examples/a398813.trawl](https://github.com/connabyss/trawl/blob/main/examples/a398813.trawl) finds
 the terms of [A398813](https://oeis.org/A398813) with the `factorings` built-in, then checks
 every candidate up to 2^31·3^14·5^12 = 2507653251072000000000000 on all cores: it is the
-smallest number that takes 7 steps to reach 1 (that a(7) is submitted and waiting for an OEIS
-editor's review). [examples/spiral_packing.trawl](https://github.com/connabyss/trawl/blob/main/examples/spiral_packing.trawl) computes
-the greedy packing coloring of the grid in spiral order (A402223, a new sequence submitted
-to the OEIS and waiting for an editor's review), and the cells where each new largest value first appears, up to 32 at cell 3355518. Run both with
+smallest number that takes 7 steps to reach 1 (that a(7) is from connabyss and is now in the
+OEIS). [examples/spiral_packing.trawl](https://github.com/connabyss/trawl/blob/main/examples/spiral_packing.trawl) computes
+the greedy packing coloring of the grid in spiral order ([A402223](https://oeis.org/A402223), a
+sequence connabyss added to the OEIS), and the cells where each new largest value first appears, up to 32 at cell 3355518. Run both with
 `trawl fast`: they are too long for the interpreter's step limit. Add
 `--receipt FILE` to either run and anyone can check it with `trawl verify`.
 
@@ -140,8 +140,7 @@ The full definition is in [docs/SPEC.md](https://github.com/connabyss/trawl/blob
 proved, tested or conjectured, a formal grammar in [docs/grammar.ebnf](https://github.com/connabyss/trawl/blob/main/docs/grammar.ebnf),
 and 40 programs with the exact output each must print in [docs/CONFORMANCE.md](https://github.com/connabyss/trawl/blob/main/docs/CONFORMANCE.md)
 (both engines run all of them on every build). The library is in
-[docs/STDLIB.md](https://github.com/connabyss/trawl/blob/main/docs/STDLIB.md), and what Trawl borrows from Forth and others (and what
-it adds) in [docs/PRIOR_ART.md](https://github.com/connabyss/trawl/blob/main/docs/PRIOR_ART.md).
+[docs/STDLIB.md](https://github.com/connabyss/trawl/blob/main/docs/STDLIB.md).
 
 ## Two engines, one answer
 
