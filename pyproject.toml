@@ -6,6 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "trawl-lang"
 version = "0.2.1"
 description = "Trawl: a small language for hunting patterns in the integers, with a native compiler"
+keywords = ["programming-language", "oeis", "integer-sequences", "number-theory", "stack-based", "concatenative", "forth", "compiler"]
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"

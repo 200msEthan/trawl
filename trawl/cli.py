@@ -337,7 +337,7 @@ def make_parser():
     f.add_argument("--save", metavar="FILE", help="keep finished sweep blocks in FILE; the same command again resumes")
     f.add_argument("--receipt", metavar="FILE", help="write a receipt of this run (check it with trawl verify)")
     f.set_defaults(fn=cmd_fast)
-    v = sub.add_parser("verify", help="re-run a receipt and check the output matches")
+    v = sub.add_parser("verify", help="re-run a saved run (a .receipt file) and check it prints the same")
     v.add_argument("receipt", help="the receipt to check, written by --receipt")
     v.add_argument("--engine", choices=["run", "fast"], help="engine to re-run on (default: the other one)")
     v.add_argument("--save", metavar="FILE", help="the run's save file: replay it, re-running --sample blocks")
@@ -356,7 +356,7 @@ def make_parser():
     c = sub.add_parser("c", help="print the generated C")
     c.add_argument("file", help="the program to turn into C")
     c.set_defaults(fn=cmd_c)
-    q = sub.add_parser("repl", help="interactive sea")
+    q = sub.add_parser("repl", help="type Trawl one line at a time and see the stack")
     q.set_defaults(fn=cmd_repl)
     return p
 

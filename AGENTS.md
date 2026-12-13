@@ -31,8 +31,6 @@ Trawl is a small stack language for hunting patterns in the integers: a referenc
   first two before you push.
 - A conflict in `playground/index.html`: never merge it by hand. Take `main`'s copy, run
   `python playground/build.py` again, and commit the result.
-- The Trawl bot (Night Clerk, a local model) may comment on a pull request that changes `examples/*.trawl`,
-  with what each example printed in real Trawl. It can be wrong: check its output, don't copy its fixes blind.
 - After you open the pull request, read every bot comment, not just the first one: CI and CodeRabbit (its full
   review can land minutes after its first pass). Fix what's real or reply saying why not. Push your fixes in one
   commit, not a drip of small ones.
