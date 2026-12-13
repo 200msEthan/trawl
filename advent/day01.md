@@ -8,7 +8,8 @@ Square each digit of a number and add the squares. Do it again. Some numbers sin
 
 **Your catch:** How many happy numbers are there below 1,000,000?
 
-**Tip:** `sweep` counts the n that give a nonzero answer for you: `1 1000000 sweep happy? .`
+**Tip:** `sweep` counts the n that give a nonzero answer for you. Write a word `happy?` (it isn't built in) that
+leaves 1 for a happy n and 0 for the rest, then `1 1000000 sweep happy? .`
 
 ## Turn it in
 

@@ -100,6 +100,8 @@ def test_digits_inside_a_word_name_are_not_a_typed_in_answer():
     check = _check()
     known = {1: check.fingerprint(1, 42)}
     assert check.verdict(1, ": a42 6 7 * ; a42 .", "42", known)[0]
+    assert check.verdict(1, ": solve-42 6 7 * ; solve-42 .", "42", known)[0]
+    assert not check.verdict(1, '."\n42"', "42", known)[0]  # printed text over two lines is still typed in
     assert not check.verdict(1, '." 42"', "42", known)[0]
 
 
@@ -143,3 +145,29 @@ def test_command_line_finds_a_relative_path_from_any_folder(tmp_path, monkeypatc
         with pytest.raises(SystemExit) as stop:
             check.main()
         assert stop.value.code == code, capsys.readouterr()
+
+
+def test_a_program_that_prints_forever_is_stopped(tmp_path):
+    check = _check()
+    noisy = tmp_path / "day01" / "noisy.trawl"
+    noisy.parent.mkdir()
+    noisy.write_text("0 1 [ drop 1 + dup . 1 ]\n", encoding="utf-8")
+    with pytest.raises(RuntimeError, match="more than 2000 bytes"):
+        check.run(noisy, "run", timeout=60, max_output=2000)
+
+
+def test_a_short_program_over_the_output_cap_is_stopped_too(tmp_path, monkeypatch):
+    check = _check()
+    real = subprocess.Popen
+
+    class EndsBeforeTheFirstLook(real):  # the program finishes before the size is ever looked at in the loop
+        def poll(self):
+            self.wait()
+            return super().poll()
+
+    monkeypatch.setattr(check.subprocess, "Popen", EndsBeforeTheFirstLook)
+    short = tmp_path / "day01" / "short.trawl"
+    short.parent.mkdir()
+    short.write_text("6 7 * . 8 .\n", encoding="utf-8")
+    with pytest.raises(RuntimeError, match="more than 2 bytes"):
+        check.run(short, "run", timeout=60, max_output=2)

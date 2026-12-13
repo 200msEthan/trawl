@@ -17,12 +17,15 @@ import re
 import signal
 import subprocess
 import sys
+import tempfile
+import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 OPEN_DAYS = {11, 12}
 TIMEOUT = 600
+MAX_OUTPUT = 1_000_000  # bytes; an answer is one number
 
 
 def fingerprint(day, answer):
@@ -41,13 +44,15 @@ def day_of(path):
 
 
 def numbers_in(source):
-    """Every number written in the program, comments left out (a comment can't print anything)."""
+    """Every number written in the program, comments left out (a comment can't print anything). Tokens split the way
+    Trawl splits them (trawl/lang.py), so the 42 in a word name like a42 or solve-42 isn't a number. Inside `." text"`,
+    any digits count, since that text gets printed."""
     found = set()
-    for line in source.splitlines():
-        if '."' not in line:
-            line = line.split("#", 1)[0]
-        # A whole number only: the 42 in a word name like a42 isn't a number.
-        for token in re.findall(r"(?<![\w])[+-]?[0-9][0-9_]*(?![\w])", line):
+    code = "\n".join(line.split("#", 1)[0] if '."' not in line else line for line in source.splitlines())
+    for token in re.findall(r'\."[^"]*"|\S+', code):  # printed text can run over more than one line
+        if token.startswith('."'):
+            found.update(str(int(n.replace("_", ""))) for n in re.findall(r"[0-9][0-9_]*", token))
+        elif re.fullmatch(r"[+-]?[0-9]+(?:_[0-9]+)*", token):
             found.add(str(int(token.replace("_", ""))))
     return found
 
@@ -65,27 +70,43 @@ def verdict(day, source, output, known):
     return False, f"not this time: the program printed {got[:80]!r}."
 
 
-def run(path, engine, timeout=TIMEOUT):
-    env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
-    # Own process group, so a timeout also stops the compiled program `trawl fast` starts, not just Python.
-    group = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt" else {"start_new_session": True}
-    proc = subprocess.Popen([sys.executable, "-m", "trawl", engine, str(Path(path).resolve())], stdout=subprocess.PIPE,
-                            stderr=subprocess.PIPE, text=True, encoding="utf-8", cwd=ROOT, env=env, **group)
+def _stop(proc):
+    """Stop the program and everything it started (`trawl fast` runs a compiled program of its own)."""
+    if os.name == "nt":
+        subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)], capture_output=True)
+    else:
+        os.killpg(proc.pid, signal.SIGKILL)
     try:
-        out, err = proc.communicate(timeout=timeout)
+        proc.wait(timeout=10)
     except subprocess.TimeoutExpired:
-        if os.name == "nt":
-            subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)], capture_output=True)
-        else:
-            os.killpg(proc.pid, signal.SIGKILL)
-        try:
-            proc.communicate(timeout=10)
-        except subprocess.TimeoutExpired:  # something outside the group still holds the pipes; stop waiting
-            proc.kill()
-        raise
-    if proc.returncode != 0:
-        raise RuntimeError((out + err).strip()[-400:])
-    return out
+        proc.kill()
+
+
+def run(path, engine, timeout=TIMEOUT, max_output=MAX_OUTPUT):
+    """What the program prints. Output goes to temporary files, not memory, and a program that prints more than
+    max_output bytes or runs past timeout seconds is stopped."""
+    env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
+    group = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt" else {"start_new_session": True}
+    with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
+        proc = subprocess.Popen([sys.executable, "-m", "trawl", engine, str(Path(path).resolve())], stdout=out,
+                                stderr=err, cwd=ROOT, env=env, **group)
+        end = time.monotonic() + timeout
+        while proc.poll() is None:
+            if os.fstat(out.fileno()).st_size + os.fstat(err.fileno()).st_size > max_output:
+                _stop(proc)
+                raise RuntimeError(f"the program printed more than {max_output} bytes. It should print only the answer.")
+            if time.monotonic() > end:
+                _stop(proc)
+                raise subprocess.TimeoutExpired(proc.args, timeout)
+            time.sleep(0.05)
+        if os.fstat(out.fileno()).st_size + os.fstat(err.fileno()).st_size > max_output:  # it may have ended between looks
+            raise RuntimeError(f"the program printed more than {max_output} bytes. It should print only the answer.")
+        out.seek(0)
+        err.seek(0)
+        text = out.read(max_output).decode("utf-8", "replace")
+        if proc.returncode != 0:
+            raise RuntimeError((text + err.read(max_output).decode("utf-8", "replace")).strip()[-400:])
+        return text
 
 
 def main():
