@@ -18,6 +18,10 @@ FN = "thank_you() {\n" + textwrap.dedent(THANKS) + "\n}\n"
 FAKE_GH = r'''#!/usr/bin/env bash
 args="$*"
 case "$args" in
+  *"is:open"*) echo "${FAKE_BUSY:-0}" ;;
+  *"--jq .state"*) echo "${FAKE_STATE:-closed}" ;;
+  *"/commits"*) printf '%s' "$FAKE_COMMITS" ;;
+  *"art.json"*) printf '%s' "$FAKE_ART" ;;
   *"/files"*) echo "src/x.py" ;;
   *"pulls/7 --jq"*) printf '' ;;
   *"labels=good%20first%20issue"*) printf '%s' "$FAKE_OPEN" ;;
@@ -25,7 +29,9 @@ case "$args" in
   *"pulls?state=open"*) [ "$FAKE_PRS" = FAIL ] && exit 1
     # one line per page: without --paginate only the first page comes back
     if [[ $* == *--paginate* ]]; then printf '%s' "$FAKE_PRS"; else printf '%s' "$FAKE_PRS" | head -n 1; fi ;;
-  *"is:merged merged:<"*) echo 2 ;;
+  *"in:title Revert"*) printf '%s' "$FAKE_REVERTS" ;;
+  *"merged:<"*"page="*) printf '%s' "$FAKE_MINE" ;;
+  *"is:merged merged:<"*) echo "${FAKE_BEFORE:-2}" ;;
   *"is:pull-request is:merged"*) echo "" ;;
   *"is:issue"*) echo 0 ;;
 esac
@@ -34,16 +40,18 @@ esac
 ISSUES = "415\tAdd the README in Indonesian\thttps://x/415\n31\tTidy the README badges\thttps://x/31\n"
 
 
-def thank(prs, issues=ISSUES, title="fix: a thing", regular_at="99", help_issues=""):
+def thank(prs, issues=ISSUES, title="fix: a thing", regular_at="99", help_issues="", closes="", check=True, merged="2026-12-02T01:00:00Z", **fake):
     with tempfile.TemporaryDirectory() as tmp:
         gh = Path(tmp) / "gh"
         gh.write_text(FAKE_GH, encoding="utf-8")
         gh.chmod(gh.stat().st_mode | stat.S_IEXEC)
         env = dict(os.environ, PATH=f"{tmp}{os.pathsep}{os.environ['PATH']}", REPO="connabyss/x", NAME="X",
                    OWNER_LOGIN="connabyss", EASY="E", RELEASE_NOTE="", PLAYGROUND="", PLAY_URL="", TREE="T",
-                   FAKE_OPEN=issues, FAKE_PRS=prs, TITLE=title, REGULAR_AT=regular_at, FAKE_HELP=help_issues)
-        script = FN + 'thanks_mark="<!-- welcome:merged -->"\nthank_you 7 amy 2026-12-02T01:00:00Z "$TITLE" ""\n'
-        return subprocess.run(["bash", "-c", script], env=env, check=True, capture_output=True, text=True).stdout
+                   FAKE_OPEN=issues, FAKE_PRS=prs, TITLE=title, REGULAR_AT=regular_at, FAKE_HELP=help_issues,
+                   CLOSES=closes, MERGED=merged, **{"FAKE_" + k.upper(): v for k, v in fake.items()})
+        script = FN + 'thanks_mark="<!-- welcome:merged -->"\nthank_you 7 amy "$MERGED" "$TITLE" "$CLOSES"\n'
+        done = subprocess.run(["bash", "-c", script], env=env, check=check, capture_output=True, text=True)
+        return done.stdout if check else done
 
 
 def test_a_starter_an_open_pull_request_already_fixes_is_not_offered():
@@ -96,8 +104,74 @@ def test_a_regular_is_never_offered_a_beginner_issue():
     assert "[Add the README in Turkish (docs, beginner)](https://x/418)" in out, out
 
 
+
+def test_every_claim_is_checked_before_it_is_said():
+    # CH 12-13: the thank-you only says what it has checked is true (same checks as bite's welcome.yml)
+    if sys.platform == "win32" or not shutil.which("bash"):
+        import pytest
+        pytest.skip("the workflow step is bash")  # reported as skipped, never as a pass
+    issues = "31\tTidy the README badges\thttps://x/31\n"
+    # one at a time: an issue assigned or a PR open (or a count that can't be read) means no new offer
+    assert "x/31" in thank("", issues)
+    for busy in ("1", "HTTP 502"):
+        out = thank("", issues, busy=busy)
+        assert "Want another?" not in out and "good first issues" not in out, out
+    # "Closes" only for an issue that really closed
+    assert "Closes #52." in thank("", issues, closes="52")
+    assert "Closes" not in thank("", issues, closes="52", state="open")
+    # co-authors are thanked too, never bots, Claude or the owner
+    import json
+    line = lambda a, m: json.dumps({"a": a, "m": m}) + "\n"
+    commits = (line("amy", "fix\n\nCo-authored-by: Cy <123+cyd@users.noreply.github.com>\n"
+                           "Co-authored-by: Claude <noreply@anthropic.com>")
+               + line("dependabot[bot]", "bump") + line("connabyss", "tidy"))
+    assert "Thanks @amy and @cyd." in thank("", issues, commits=commits)
+    # message text is the contributor's words, not an account: only GitHub's author field and whole trailer lines count
+    fake = line("amy", "fix\n@@author mallory\nsee Co-authored-by: x <zed@users.noreply.github.com> here")
+    assert "Thanks @amy." in thank("", issues, commits=fake)
+    # a revert takes off only the one merge it names, even when two share a title
+    here = "https://api.github.com/repos/connabyss/x"
+    mine = f"{here}\t3\tdocs: typo\n{here}\t4\tdocs: typo\n"
+    one = thank("", issues, before="4", mine=mine, reverts=f'{here}\tRevert "docs: typo"\tReverts connabyss/x#4\n')
+    two = thank("", issues, before="4", mine=mine, reverts=f'{here}\tRevert "docs: typo"\t\n')
+    assert one.startswith("Merged, your 4th across these repos."), one
+    assert two.startswith("Merged. Five here"), two  # a hand-made revert that fits both can't say which
+
+
+def test_the_art_line_only_once_the_gift_is_really_painted():
+    if sys.platform == "win32" or not shutil.which("bash"):
+        import pytest
+        pytest.skip("the workflow step is bash")  # reported as skipped, never as a pass
+    # amy's 1st merge here would earn the art line: only said once art.json names the PR
+    import datetime as dt
+    first = dict(before="0")
+    out = thank("", art='"https://github.com/connabyss/x/pull/7"', **first)
+    assert "connabyss.github.io/room/" in out, out
+    out = thank("", art="", **first)  # merged long ago and never painted: thank them without it
+    assert "room/" not in out and "profile art" not in out, out
+    now = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    done = thank("", art="", merged=now, check=False, **first)  # just merged: wait for the next run
+    assert done.returncode != 0 and "<!-- welcome:merged -->" not in done.stdout
+
+
 if __name__ == "__main__":
     test_a_starter_an_open_pull_request_already_fixes_is_not_offered()
     test_sharing_only_the_projects_name_is_not_close_and_short_readme_offers_are_skipped()
     test_a_regular_is_never_offered_a_beginner_issue()
+    test_every_claim_is_checked_before_it_is_said()
+    test_the_art_line_only_once_the_gift_is_really_painted()
     print("ok: welcome offer check")
+
+
+def test_a_revert_keeps_only_the_line_that_names_its_pr():
+    # CodeRabbit on PF 208: whole revert bodies in one environment variable can pass Linux's 128 KiB limit, and
+    # then nothing is taken off. The workflow's own jq keeps only "Reverts owner/repo#N" from each body.
+    import json, re, shutil, subprocess
+    if not shutil.which("jq"):
+        import pytest
+        pytest.skip("needs jq")
+    jq = re.search(r"in:title Revert\" '([^']*)'", FLOW).group(1)
+    page = {"items": [{"repository_url": "u", "title": 'Revert "x"', "body": "Reverts connabyss/bite#3\n\n" + "y" * 200000},
+                      {"repository_url": "u", "title": "t", "body": None}]}
+    out = subprocess.run(["jq", "-r", jq], input=json.dumps(page), capture_output=True, text=True, check=True).stdout
+    assert out == 'u\tRevert "x"\tReverts connabyss/bite#3\nu\tt\t\n'

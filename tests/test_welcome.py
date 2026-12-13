@@ -25,6 +25,7 @@ case "$args" in
   *"issues/3/comments?per_page"*".id"*) echo 4242 ;;
   *"issues/3/comments?per_page"*) echo 'Hi @cy <!-- welcome:first-pr -->' ;;
   *"comments?per_page"*) echo "" ;;
+  *"art.json"*) echo '"https://github.com/connabyss/x/pull/1"' ;;
   *"search/issues"*) echo 0 ;;
 esac
 '''
