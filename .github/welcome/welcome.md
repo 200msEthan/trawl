@@ -10,7 +10,7 @@ It does real math, too: it reproduced the three new terms of [OEIS A343507](http
 
 - {{fresh_catch}}
 - {{a13}}
-- **{{contributors}} besides me have landed PRs in Trawl.** {{newest_contributor}}
+- **{{contributors}} besides me have landed PRs in Trawl.** {{newest_contributor}} [Everyone](https://github.com/connabyss/trawl/blob/main/CONTRIBUTORS.md).
 - **Latest release:** {{release}}. `pip install trawl-lang`
 
 ### Grab one (open, nobody on it yet)

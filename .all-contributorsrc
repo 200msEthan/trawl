@@ -1,0 +1,102 @@
+{
+  "projectName": "trawl",
+  "projectOwner": "connabyss",
+  "repoType": "github",
+  "repoHost": "https://github.com",
+  "files": [
+    "CONTRIBUTORS.md",
+    "README.md"
+  ],
+  "imageSize": 80,
+  "commit": false,
+  "commitConvention": "none",
+  "contributorsPerLine": 6,
+  "linkToUsage": false,
+  "contributors": [
+    {
+      "login": "imshah-id",
+      "name": "imshah-id",
+      "avatar_url": "https://avatars.githubusercontent.com/u/121153200?v=4",
+      "profile": "https://github.com/imshah-id",
+      "contributions": [
+        "code"
+      ]
+    },
+    {
+      "login": "200msEthan",
+      "name": "200msEthan",
+      "avatar_url": "https://avatars.githubusercontent.com/u/73640357?v=4",
+      "profile": "https://github.com/200msEthan",
+      "contributions": [
+        "code",
+        "example"
+      ]
+    },
+    {
+      "login": "siddesh-nexus",
+      "name": "siddesh-nexus",
+      "avatar_url": "https://avatars.githubusercontent.com/u/217788336?v=4",
+      "profile": "https://github.com/siddesh-nexus",
+      "contributions": [
+        "code"
+      ]
+    },
+    {
+      "login": "Mugunth007",
+      "name": "Mugunth007",
+      "avatar_url": "https://avatars.githubusercontent.com/u/81457130?v=4",
+      "profile": "https://github.com/Mugunth007",
+      "contributions": [
+        "example",
+        "test"
+      ]
+    },
+    {
+      "login": "mamoun123121314",
+      "name": "mamoun123121314",
+      "avatar_url": "https://avatars.githubusercontent.com/u/208660173?v=4",
+      "profile": "https://github.com/mamoun123121314",
+      "contributions": [
+        "code"
+      ]
+    },
+    {
+      "login": "Beehtrix",
+      "name": "Beehtrix",
+      "avatar_url": "https://avatars.githubusercontent.com/u/26940511?v=4",
+      "profile": "https://github.com/Beehtrix",
+      "contributions": [
+        "code"
+      ]
+    },
+    {
+      "login": "harshita-aggarwal",
+      "name": "harshita-aggarwal",
+      "avatar_url": "https://avatars.githubusercontent.com/u/215927591?v=4",
+      "profile": "https://github.com/harshita-aggarwal",
+      "contributions": [
+        "example"
+      ]
+    },
+    {
+      "login": "VENKATESH7569",
+      "name": "VENKATESH7569",
+      "avatar_url": "https://avatars.githubusercontent.com/u/150264058?v=4",
+      "profile": "https://github.com/VENKATESH7569",
+      "contributions": [
+        "code",
+        "example"
+      ]
+    },
+    {
+      "login": "mohamednabel91",
+      "name": "mohamednabel91",
+      "avatar_url": "https://avatars.githubusercontent.com/u/197044676?v=4",
+      "profile": "https://github.com/mohamednabel91",
+      "contributions": [
+        "code",
+        "infra"
+      ]
+    }
+  ]
+}
