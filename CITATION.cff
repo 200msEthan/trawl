@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If Trawl helped your work, for example a sequence term or a search, you can cite it like this."
+title: "Trawl: a small stack language for hunting patterns in the integers"
+type: software
+authors:
+  - alias: connabyss
+repository-code: "https://github.com/connabyss/trawl"
+url: "https://pypi.org/project/trawl-lang/"
+license: MIT
+keywords:
+  - programming language
+  - number theory
+  - integer sequences
+  - OEIS
+  - recreational mathematics

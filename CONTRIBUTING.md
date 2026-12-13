@@ -1,6 +1,6 @@
 # Contributing to Trawl
 
-Thanks for wanting to help. Small, careful changes are the most welcome kind.
+Thanks for wanting to help. Small, careful changes are the most welcome kind. Please be kind: see the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Your first PR in 10 minutes
 

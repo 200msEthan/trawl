@@ -1,0 +1,57 @@
+name: Bug
+description: Trawl crashed, hung, gave a wrong answer, or printed something confusing
+labels: [bug]
+body:
+  - type: textarea
+    id: program
+    attributes:
+      label: The Trawl program
+      description: The smallest program that shows it. It shows as plain text.
+      placeholder: 2 3 + .
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: ran
+    attributes:
+      label: What you ran
+      description: The command, or "playground" if it was in the browser.
+      placeholder: trawl run bug.trawl
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: What Trawl printed
+      description: Paste the output or the error.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+      placeholder: One or two sentences. If the two engines disagree, say which printed what.
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where it ran
+      options: [trawl run (interpreter), trawl fast or trawl build (compiler), the playground, Other]
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Your system
+      options: [Windows, macOS, Linux, Other]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Trawl and Python version
+      description: What `trawl --version` and `python --version` print.
+      placeholder: trawl 0.2.1, Python 3.12

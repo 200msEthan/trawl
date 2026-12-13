@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Questions and ideas
+    url: https://github.com/connabyss/trawl/discussions
+    about: Ask how to write something in Trawl, share a sequence you found, or suggest something new.
+  - name: Read the spec
+    url: https://github.com/connabyss/trawl/blob/main/docs/SPEC.md
+    about: Every word in the language, what it does, and what it prints.
