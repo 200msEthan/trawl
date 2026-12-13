@@ -88,3 +88,27 @@ def test_alt_text_is_found_with_spaces_and_not_in_other_attributes():
     say = lambda s: sr.problems("a.html", s, {"allow": [], "retired": []}, 1)  # noqa: E731
     assert say('<img src="a.png" alt = "A cat">') == []
     assert say('<img data-alt="A cat" src="a.png">') == ["a picture with no alt text: say what it shows"]
+
+
+def test_quoted_fences_emphasis_code_pictures_and_split_tags(tmp_path):
+    md = "> ```\n> colour = 1\n> ```\nShow it with `![](a.png)`.\n"
+    page = "<p>Hi</p>\n<img\n  src=\"a.png\">\n<img src=\"b.png\"\n  alt=\"B\">\n"
+    base = two_commits(tmp_path, {}, {"README.md": md, "index.html": page})
+    assert sr.read(base, str(tmp_path)) == [("index.html", 2, "a picture with no alt text: say what it shows")]
+    say = lambda s: sr.problems("README.md", s, {"allow": [], "retired": []}, 8)  # noqa: E731
+    assert say("The README is translated into **7 languages**.") == []
+    assert say("The README is translated into **8 languages**.") != []
+
+
+def test_attribute_values_readme_by_path_code_phrases_and_odd_bytes(tmp_path):
+    cfg = {"allow": [], "retired": [{"text": "PR desk note", "why": "muted"}]}
+    assert sr.problems("a.html", '<img src="/i?alt=cat">', cfg, 1) == ["a picture with no alt text: say what it shows"]
+    assert sr.problems("README.md", "The scoreboard (20 projects, 5 languages)", cfg, 8) == []  # code languages
+    assert sr.problems("README.md", "The old name was `PR desk note`.", cfg, 8) == []
+    base = two_commits(tmp_path, {}, {"README.md": "No maths.\n"})
+    (tmp_path / "fixture.txt").write_bytes(b"\xe9\n")  # not UTF-8, and not a page strangers read
+    (tmp_path / "README.md").write_text("No maths.\nThe grey cat.\n", encoding="utf-8")
+    git(tmp_path, "add", "-A")
+    git(tmp_path, "commit", "-qm", "odd bytes")
+    assert sr.read(base, str(tmp_path)) == [("README.md", 1, 'US English: "maths" is "math"'),
+                                            ("README.md", 2, 'US English: "grey" is "gray"')]
